@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENAM SUPER SHOP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;font-family:Arial,sans-serif;color:#222}
+header{background:#126b45;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0;font-size:23px}
+header p{margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;background:white;padding:8px;gap:6px}
+nav button{flex:1;padding:11px 5px;border:0;border-radius:7px;background:#e7eee9;color:#155c3d;font-weight:bold}
+nav button.active{background:#126b45;color:white}
+main{padding:12px;max-width:650px;margin:auto}
+.card{background:white;border-radius:10px;padding:15px;margin-bottom:12px;box-shadow:0 2px 7px #00000010}
+h3{margin:0 0 12px;color:#126b45}
+input,select{width:100%;padding:12px;margin:5px 0 10px;border:1px solid #ccd5cf;border-radius:7px;font-size:15px}
+.action{width:100%;padding:12px;background:#126b45;color:white;border:0;border-radius:7px;font-size:16px;font-weight:bold}
+.item{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e7f3ec;padding:15px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:22px;color:#126b45;margin-top:7px}
+.hidden{display:none}
+small{color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h2>ENAM SUPER SHOP</h2>
+<p>আপনার দোকানের ডিজিটাল হিসাব</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">হোম</button>
+<button onclick="showPage('products',this)">পণ্য</button>
+<button onclick="showPage('customers',this)">কাস্টমার</button>
+<button onclick="showPage('sales',this)">বিক্রি</button>
+<button onclick="showPage('report',this)">রিপোর্ট</button>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="card">
+<h3>দোকানের সারসংক্ষেপ</h3>
+<div class="stats">
+<div class="stat">মোট পণ্য<strong id="hp">0</strong></div>
+<div class="stat">মোট কাস্টমার<strong id="hc">0</strong></div>
+<div class="stat">মোট বিক্রি<strong id="hs">৳0</strong></div>
+<div class="stat">মোট বাকি<strong id="hd">৳0</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>স্বাগতম!</h3>
+আপনার ENAM SUPER SHOP-এর হিসাব এখন এক জায়গায় রাখুন।
+</div>
+</section>
+
+<section id="products" class="hidden">
+<div class="card">
+<h3>নতুন পণ্য যোগ করুন</h3>
+<input id="pname" placeholder="পণ্যের নাম">
+<input id="buy" type="number" placeholder="ক্রয় মূল্য">
+<input id="price" type="number" placeholder="বিক্রয় মূল্য">
+<input id="stock" type="number" placeholder="পরিমাণ / স্টক">
+<button class="action" onclick="addProduct()">পণ্য সংরক্ষণ করুন</button>
+</div>
+<div class="card">
+<h3>পণ্যের তালিকা</h3>
+<div id="productList"></div>
+</div>
+</section>
+
+<section id="customers" class="hidden">
+<div class="card">
+<h3>নতুন কাস্টমার যোগ করুন</h3>
+<input id="cname" placeholder="কাস্টমারের নাম">
+<input id="phone" placeholder="মোবাইল নম্বর">
+<input id="address" placeholder="ঠিকানা">
+<button class="action" onclick="addCustomer()">কাস্টমার সংরক্ষণ করুন</button>
+</div>
+<div class="card">
+<h3>কাস্টমার তালিকা</h3>
+<div id="customerList"></div>
+</div>
+</section>
+
+<section id="sales" class="hidden">
+<div class="card">
+<h3>নতুন বিক্রি</h3>
+<label>পণ্য নির্বাচন</label>
+<select id="saleProduct"></select>
+<label>কাস্টমার নির্বাচন</label>
+<select id="saleCustomer"></select>
+<input id="qty" type="number" min="1" placeholder="কতটি বিক্রি হবে">
+<input id="paid" type="number" min="0" placeholder="কত টাকা জমা দিল">
+<button class="action" onclick="addSale()">বিক্রি সংরক্ষণ করুন</button>
+</div>
+<div class="card">
+<h3>বিক্রির তালিকা</h3>
+<div id="saleList"></div>
+</div>
+</section>
+
+<section id="report" class="hidden">
+<div class="card">
+<h3>দোকানের রিপোর্ট</h3>
+<div class="stats">
+<div class="stat">মোট বিক্রি<strong id="rs">৳0</strong></div>
+<div class="stat">মোট লাভ<strong id="rp">৳0</strong></div>
+<div class="stat">মোট বাকি<strong id="rd">৳0</strong></div>
+<div class="stat">আজকের বিক্রি<strong id="rt">৳0</strong></div>
+</div>
+</div>
+</section>
+
+</main>
+
+<script>
+let products=JSON.parse(localStorage.getItem('enam_products')||'[]');
+let customers=JSON.parse(localStorage.getItem('enam_customers')||'[]');
+let sales=JSON.parse(localStorage.getItem('enam_sales')||'[]');
+
+function save(){
+localStorage.setItem('enam_products',JSON.stringify(products));
+localStorage.setItem('enam_customers',JSON.stringify(customers));
+localStorage.setItem('enam_sales',JSON.stringify(sales));
+render();
+}
+
+function showPage(id,btn){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let buy=Number(document.getElementById('buy').value);
+let price=Number(document.getElementById('price').value);
+let stock=Number(document.getElementById('stock').value);
+if(!name||buy<0||price<=0||stock<0||document.getElementById('buy').value===''||document.getElementById('stock').value===''){
+alert('সঠিক তথ্য দিন');return;
+}
+if(products.length>=100){alert('সর্বোচ্চ ১০০টি পণ্য যোগ করা যাবে');return;}
+products.push({id:Date.now(),name,buy,price,stock});
+['pname','buy','price','stock'].forEach(id=>document.getElementById(id).value='');
+save();alert('পণ্য সংরক্ষণ হয়েছে');
+}
+
+function addCustomer(){
+let name=document.getElementById('cname').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let address=document.getElementById('address').value.trim();
+if(!name){alert('কাস্টমারের নাম লিখুন');return;}
+if(customers.length>=100){alert('সর্বোচ্চ ১০০ জন কাস্টমার যোগ করা যাবে');return;}
+customers.push({id:Date.now(),name,phone,address});
+['cname','phone','address'].forEach(id=>document.getElementById(id).value='');
+save();alert('কাস্টমার সংরক্ষণ হয়েছে');
+}
+
+function addSale(){
+let pid=Number(document.getElementById('saleProduct').value);
+let cid=Number(document.getElementById('saleCustomer').value);
+let p=products.find(x=>x.id===pid);
+let c=customers.find(x=>x.id===cid);
+let qty=Number(document.getElementById('qty').value);
+let paid=Number(document.getElementById('paid').value);
+if(!p||!c||qty<=0||!Number.isInteger(qty)||qty>p.stock||document.getElementById('paid').value===''||paid<0){
+alert('সঠিক পণ্য, কাস্টমার, পরিমাণ ও জমার টাকা দিন');return;
+}
+let total=p.price*qty;
+if(paid>total){alert('জমার টাকা বিক্রির মোট টাকার বেশি হতে পারবে না');return;}
+sales.push({
+id:Date.now(),product:p.name,customer:c.name,
+qty,total,paid,due:total-paid,
+profit:(p.price-p.buy)*qty,
+date:new Date().toLocaleDateString('en-CA')
+});
+p.stock-=qty;
+document.getElementById('qty').value='';
+document.getElementById('paid').value='';
+save();alert('বিক্রি সংরক্ষণ হয়েছে');
+}
+
+function render(){
+let totalSales=sales.reduce((a,s)=>a+s.total,0);
+let totalDue=sales.reduce((a,s)=>a+s.due,0);
+let totalProfit=sales.reduce((a,s)=>a+s.profit,0);
+let today=new Date().toLocaleDateString('en-CA');
+let todaySales=sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);
+
+document.getElementById('hp').textContent=products.length;
+document.getElementById('hc').textContent=customers.length;
+document.getElementById('hs').textContent='৳'+totalSales;
+document.getElementById('hd').textContent='৳'+totalDue;
+document.getElementById('rs').textContent='৳'+totalSales;
+document.getElementById('rp').textContent='৳'+totalProfit;
+document.getElementById('rd').textContent='৳'+totalDue;
+document.getElementById('rt').textContent='৳'+todaySales;
+
+document.getElementById('productList').innerHTML=products.map(p=>
+`<div class="item"><b>${safe(p.name)}</b><br>ক্রয়: ৳${p.buy} | বিক্রি: ৳${p.price}<br>স্টক: ${p.stock}</div>`
+).join('')||'কোনো পণ্য নেই';
+
+document.getElementById('customerList').innerHTML=customers.map(c=>
+`<div class="item"><b>${safe(c.name)}</b><br>${safe(c.phone)}<br>${safe(c.address)}</div>`
+).join('')||'কোনো কাস্টমার নেই';
+
+document.getElementById('saleProduct').innerHTML=products.map(p=>
+`<option value="${p.id}">${safe(p.name)} - ৳${p.price} (স্টক ${p.stock})</option>`
+).join('');
+
+document.getElementById('saleCustomer').innerHTML=customers.map(c=>
+`<option value="${c.id}">${safe(c.name)}</option>`
+).join('');
+
+document.getElementById('saleList').innerHTML=[...sales].reverse().map(s=>
+`<div class="item"><b>${safe(s.product)}</b> - ${safe(s.customer)}<br>পরিমাণ: ${s.qty} | মোট: ৳${s.total}<br>জমা: ৳${s.paid} | বাকি: ৳${s.due}<br><small>${s.date}</small></div>`
+).join('')||'এখনো কোনো বিক্রি নেই';
+}
+
+function safe(v){
+return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
