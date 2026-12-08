@@ -1,7 +1,9 @@
 {
   "name": "Enam Super Shop",
   "short_name": "Enam Shop",
+  "description": "Enam Super Shop - Grocery Stock, Sales, Customer and Profit Management App",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#008000",
