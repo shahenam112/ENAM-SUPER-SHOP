@@ -250,6 +250,13 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase
 const db = getFirestore(app);
   console.log("Firebase connected successfully!");
 </script>
+ <link rel="manifest" href="./manifest.json">
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
 </body>
 </html>
  
