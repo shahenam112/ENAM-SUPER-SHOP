@@ -231,6 +231,21 @@ return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'
 }
 render();
 </script>
+ <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCz8KsPLGGpDy-sENpCpTLgfSQxqEVmWmA",
+    authDomain: "enam-super.firebaseapp.com",
+    projectId: "enam-super",
+    storageBucket: "enam-super.firebasestorage.app",
+    messagingSenderId: "420160483029",
+    appId: "1:420160483029:web:892f8e14e7b9da012d3c5c",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  console.log("Firebase connected successfully!");
+</script>
 </body>
 </html>
  
